@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MAX_MESSAGE_CHARS, type ChatMessage } from "@/lib/twin-limits";
+import { MAX_MESSAGE_CHARS, MAX_TURNS, type ChatMessage } from "@/lib/twin-limits";
 
 const STARTERS = [
   "Give me the two-minute version of your career.",
@@ -56,7 +56,7 @@ export default function TwinChat({ firstName }: { firstName: string }) {
       const response = await fetch("/api/twin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history.slice(-MAX_TURNS) }),
         signal: controller.signal,
       });
 
@@ -68,6 +68,8 @@ export default function TwinChat({ firstName }: { firstName: string }) {
           // Keep the generic message.
         }
         setError(ERRORS[code] ?? ERRORS.failed);
+        setMessages(messages);
+        setDraft(text);
         return;
       }
 
@@ -82,12 +84,19 @@ export default function TwinChat({ firstName }: { firstName: string }) {
           setMessages([...history, { role: "assistant", content: answer }]);
         }
       }
-      if (!answer.trim()) setError(ERRORS.failed);
+      if (!answer.trim()) {
+        setError(ERRORS.failed);
+        setMessages(messages);
+        setDraft(text);
+      }
     } catch {
-      if (controller.signal.aborted) {
-        // Stopped by the visitor: keep whatever arrived.
-      } else {
-        setError(answer ? ERRORS.interrupted : ERRORS.offline);
+      // Stopped by the visitor, or the connection dropped: keep any partial
+      // answer. With no answer at all, take the question back out of the
+      // history so it doesn't colour the next one.
+      if (!controller.signal.aborted) setError(answer ? ERRORS.interrupted : ERRORS.offline);
+      if (!answer.trim()) {
+        setMessages(messages);
+        setDraft(text);
       }
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
