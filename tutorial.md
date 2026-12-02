@@ -792,16 +792,25 @@ for (;;) {
 **Handling failure.**
 
 ```tsx
+const putQuestionBack = () => {
+  setMessages(messages);
+  setDraft((current) => (current.trim() ? current : text));
+};
+```
+
+```tsx
 } catch {
+  if (dropped()) return;
   if (!controller.signal.aborted) setError(answer ? ERRORS.interrupted : ERRORS.offline);
-  if (!answer.trim()) {
-    setMessages(messages);
-    setDraft(text);
-  }
+  if (!answer.trim()) putQuestionBack();
 }
 ```
 
-If something goes wrong and no answer arrived, the question is removed from the conversation and put back in the input box so you can retry without retyping. This fixed a bug found in testing: an unanswered question left in the history was confusing the model's next answer.
+If something goes wrong and no answer arrived, `putQuestionBack` removes the question from the conversation and puts it back in the input box, so you can retry without retyping. This fixed a bug found in testing: an unanswered question left in the history was confusing the model's next answer.
+
+Look at the `setDraft` line. Passing a function to a `set...` call means "work out the new value from the current one". Here it says: if the box already holds something, keep it, otherwise put the question back. So a follow-up you typed while waiting is not overwritten.
+
+`dropped()` is true when the visitor pressed Start over while the twin was still working. Start over cancels the request, and a cancelled request also ends up in `catch`. By then the chat has been cleared, so the function returns without touching it.
 
 **Showing the conversation safely.**
 
@@ -840,6 +849,21 @@ If something goes wrong and no answer arrived, the question is removed from the 
 ```
 
 The text box shows whatever `draft` holds, and every keystroke updates `draft`. React calls this a controlled input: the state is the single source of truth. Enter sends the question and Shift+Enter makes a new line. The `isComposing` check stops Enter from sending while someone is midway through typing a character in a language such as Hindi or Japanese.
+
+**One button, two jobs.**
+
+```tsx
+function onStopClick(event: MouseEvent<HTMLButtonElement>) {
+  event.preventDefault();
+  if (isRepeatClick(event)) return;
+  sendClickedAt.current = event.timeStamp;
+  stop();
+}
+```
+
+Ask and Stop are the same button on screen. It reads Ask when the twin is idle and Stop while it is working. That caused a bug worth understanding. Pressing Stop cancelled the request, and the button turned back into Ask while the browser was still dealing with the click. The browser then finished that same click as a press on Ask, and sent the question again. `event.preventDefault()` tells the browser to do nothing more with the click.
+
+A double-click causes the same trouble more slowly, because its second click lands after the button has changed. So `isRepeatClick` checks whether the last click on this button came less than half a second ago, and if it did, the click is ignored. `sendClickedAt` is made with `useRef`, which gives a component somewhere to keep a value between redraws without causing a redraw.
 
 ### 3.10 Configuration and safety
 
