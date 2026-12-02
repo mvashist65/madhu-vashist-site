@@ -1,8 +1,9 @@
 name: Deploy to GitHub Pages
 
+# Manual only: pushing code must not publish the site.
+# Note: the static export cannot include the digital twin (it needs a server
+# route and a reachable model), so this build fails while app/api/twin exists.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

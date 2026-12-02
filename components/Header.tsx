@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { person } from "@/data/profile";
 
-const links: { href: string; label: string; optional?: boolean }[] = [
-  { href: "/#about", label: "About" },
+const links: { href: string; label: string; short?: string; optional?: boolean }[] = [
+  { href: "/#about", label: "About", optional: true },
   { href: "/#journey", label: "Journey" },
+  { href: "/#twin", label: "Ask the twin", short: "Twin" },
   { href: "/#credentials", label: "Credentials", optional: true },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/#contact", label: "Contact" },
@@ -23,7 +24,16 @@ export default function Header() {
           <ul className="nav">
             {links.map((link) => (
               <li key={link.href} className={link.optional ? "nav__optional" : undefined}>
-                <Link href={link.href}>{link.label}</Link>
+                <Link href={link.href}>
+                  {link.short ? (
+                    <>
+                      <span className="nav__full">{link.label}</span>
+                      <span className="nav__short">{link.short}</span>
+                    </>
+                  ) : (
+                    link.label
+                  )}
+                </Link>
               </li>
             ))}
           </ul>

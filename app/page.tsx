@@ -2,10 +2,12 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CareerSpan from "@/components/CareerSpan";
+import TwinChat from "@/components/TwinChat";
 import { buildSegments } from "@/lib/segments";
 import {
   person,
   roles,
+  about,
   focusAreas,
   targetRoles,
   education,
@@ -46,8 +48,8 @@ export default function Home() {
                 <a className="btn btn--citron" href="#journey">
                   See the journey
                 </a>
-                <a className="btn btn--ghost" href={person.linkedin} target="_blank" rel="noopener noreferrer">
-                  Connect on LinkedIn
+                <a className="btn btn--ghost" href="#twin">
+                  Ask my digital twin
                 </a>
               </div>
             </div>
@@ -58,21 +60,12 @@ export default function Home() {
         <section className="band band--paper" id="about" aria-labelledby="about-title">
           <div className="wrap about">
             <h2 className="about__statement" id="about-title">
-              I make AI practical, safe and measurable for the enterprise.
+              {about.statement}
             </h2>
             <div className="about__body">
-              <p>
-                I&rsquo;ve spent more than 25 years in enterprise IT, much of it deep in ERP: Oracle E-Business
-                Suite financials, project accounting and the supply chain flows that feed them. That is the
-                ground AI has to work on, and I know it well.
-              </p>
-              <p>
-                Over the last few years I&rsquo;ve focused on generative AI, agentic workflows and AI for
-                business strategy, with study at Caltech, MIT Sloan and Wharton. I bridge business,
-                operations and technical teams: translating requirements, defining success metrics,
-                prioritizing use cases and delivering in complex, regulated environments.
-              </p>
-              <p>My specialty is rapid adoption of AI and machine learning in small and mid-size enterprises.</p>
+              {about.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
           </div>
 
@@ -109,6 +102,23 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        <section className="band band--cobalt" id="twin" aria-labelledby="twin-title">
+          <div className="wrap twin">
+            <div className="twin__intro">
+              <h2 id="twin-title">Ask my digital twin</h2>
+              <p>
+                An AI model that answers questions about my career, in my voice, using only what is on
+                this page.
+              </p>
+              <p className="twin__note">
+                It is an AI, not me, and it can get things wrong. For anything that matters,{" "}
+                <a href="#contact">ask me directly</a>.
+              </p>
+            </div>
+            <TwinChat firstName={person.name.split(" ")[0]} />
           </div>
         </section>
 

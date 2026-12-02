@@ -100,6 +100,15 @@ export const roles: Role[] = [
   },
 ];
 
+export const about = {
+  statement: "I make AI practical, safe and measurable for the enterprise.",
+  paragraphs: [
+    "I\u2019ve spent more than 25 years in enterprise IT, much of it deep in ERP: Oracle E-Business Suite financials, project accounting and the supply chain flows that feed them. That is the ground AI has to work on, and I know it well.",
+    "Over the last few years I\u2019ve focused on generative AI, agentic workflows and AI for business strategy, with study at Caltech, MIT Sloan and Wharton. I bridge business, operations and technical teams: translating requirements, defining success metrics, prioritizing use cases and delivering in complex, regulated environments.",
+    "My specialty is rapid adoption of AI and machine learning in small and mid-size enterprises.",
+  ],
+};
+
 export const focusAreas = [
   {
     title: "Roadmaps tied to the numbers",
